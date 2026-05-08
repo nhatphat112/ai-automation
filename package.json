@@ -1,0 +1,46 @@
+{
+  "name": "book-ai-system",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @book-ai/ai-monitoring-web\" \"npm run dev --workspace @book-ai/ai-monitoring-api\" \"npm run dev --workspace @book-ai/book-web\" \"npm run dev --workspace @book-ai/book-api\"",
+    "dev:monitoring:web": "npm run dev --workspace @book-ai/ai-monitoring-web",
+    "dev:monitoring:api": "npm run dev --workspace @book-ai/ai-monitoring-api",
+    "dev:book:web": "npm run dev --workspace @book-ai/book-web",
+    "dev:book:api": "npm run dev --workspace @book-ai/book-api",
+    "build": "npm run build --workspace @book-ai/shared && npm run build --workspace @book-ai/config && npm run build --workspace @book-ai/ai-monitoring-api && npm run build --workspace @book-ai/book-api && npm run build --workspace @book-ai/ai-monitoring-web && npm run build --workspace @book-ai/book-web",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:seed": "npm run seed --workspace @book-ai/book-api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+      "migrate": "npm run migrate:book-api && npm run migrate:monitoring-api",
+    "migrate:book-api": "npm --workspace apps/book-api run db:migrate",
+    "migrate:monitoring-api": "npm --workspace apps/ai-monitoring-api run db:migrate",
+
+    "seed": "npm run seed:book-api && npm run seed:monitoring-api",
+    "seed:book-api": "npm --workspace apps/book-api run db:seed",
+    "seed:monitoring-api": "npm --workspace apps/ai-monitoring-api run db:seed",
+
+    "seed:test": "npm run seed:test:book-api && npm run seed:test:monitoring-api",
+    "seed:test:book-api": "npm --workspace apps/book-api run db:seed:test",
+    "seed:test:monitoring-api": "npm --workspace apps/ai-monitoring-api run db:seed:test",
+
+    "db:reset:test": "npm run db:reset:test:book-api && npm run db:reset:test:monitoring-api",
+    "db:reset:test:book-api": "npm --workspace apps/book-api run db:reset:test",
+    "db:reset:test:monitoring-api": "npm --workspace apps/ai-monitoring-api run db:reset:test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@types/node": "^22.15.17",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.26.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.0"
+  }
+}

@@ -1,33 +1,29 @@
 # Bug Fix Playbook
 
 ## Purpose
-This file defines a safe debugging and repair workflow for the repository as it grows.
-
-## Current State
-There is no application logic yet, so bug fixing is currently limited to repository structure and documentation issues.
+This file defines a safe debugging and repair workflow for the repository.
 
 ## Default Debugging Workflow
-1. Reproduce the issue from source code, tests, logs, or a reliable report.
-2. Identify the owning module and confirm the intended business behavior.
-3. Trace the failure from entry point to side effects before editing code.
-4. Prefer the smallest maintainable fix that preserves readability and consistency.
-5. Add or update tests when executable code exists.
-6. Update project memory files if the fix changes architecture, APIs, schema, or feature ownership.
+1. Reproduce the issue from code, logs, or a reliable report.
+2. Confirm which app owns the behavior: `book-web`, `book-api`, `ai-monitoring-web`, or `ai-monitoring-api`.
+3. Trace the flow through shared packages when enums, URLs, or response shapes are involved.
+4. For backend issues, inspect whether the failure should create or update structured error context.
+5. Make the smallest maintainable fix and add or update tests when executable logic changes.
+6. Update project memory docs if the change affects architecture, APIs, schema, commands, or business flow ownership.
 
-## Safe Change Rules
-- Do not mix bug fixes with unrelated refactors.
-- Do not change behavior without documenting the reason.
-- Preserve existing user changes that are unrelated to the task.
-- Prefer explicit exceptions, validation, and early returns.
-- Keep permission and ownership logic centralized and easy to trace.
+## Verification Commands
 
-## Investigation Checklist
-- What is the expected business behavior?
-- What is the actual behavior?
-- Where is the first incorrect state introduced?
-- Is the issue caused by validation, mapping, permissions, persistence, or UI state?
-- Could the fix introduce regressions in adjacent flows?
+```bash
+npm install
+npm run build
+npm run lint
+npm run test
+npm run db:seed
+```
 
 ## Repository-Specific Notes
-- Because the repository is currently empty, future contributors should update this playbook once real runtimes, tests, and operational tooling are added.
-- Add concrete debugging commands and environment notes after package scripts and framework tooling exist.
+
+- `docker compose up -d` starts local MongoDB and Redis
+- `book-api` should never crash if `ai-monitoring-api` is unavailable
+- When fixing bookstore backend issues, verify payload sanitization still removes secrets before forwarding error events
+- When fixing monitoring issues, verify queue foundation changes do not silently break notification or analyzer job registration

@@ -1,39 +1,68 @@
 # System Overview
 
 ## Purpose
-This file captures the actual system architecture present in the repository. It should be updated as soon as implementation code is introduced.
+This file captures the actual architecture implemented in the repository.
 
 ## Current State
-- Repository maturity: bootstrap
-- Source code present: no
-- Frontend present: no
-- Backend present: no
-- Shared packages present: no
-- Infrastructure-as-code present: no
+- Repository maturity: initial monorepo scaffold
+- Source code present: yes
+- Frontend present: yes
+- Backend present: yes
+- Shared packages present: yes
+- Infrastructure-as-code present: yes, local Docker Compose only
 - CI/CD configuration present: no
 
 ## Confirmed Repository Structure
+
 ```text
 /
-├── .git/
+├── apps/
+│   ├── ai-monitoring-api/
+│   ├── ai-monitoring-web/
+│   ├── book-api/
+│   └── book-web/
+├── packages/
+│   ├── config/
+│   └── shared/
+├── docs/
+├── .agents/
+├── docker-compose.yml
 ├── AGENTS.md
-└── docs/
+└── package.json
 ```
 
 ## Architecture Summary
-No application architecture is implemented yet.
 
-At the time of writing, the repository contains only project memory and documentation bootstrap files. There are no modules, services, pages, controllers, database models, workers, or deployment assets to describe.
+The repository now uses an npm workspace monorepo with four applications and two shared packages.
 
-## Expected Update Triggers
-Update this file when any of the following appears:
-- frontend application folders such as `app/`, `src/`, `pages/`, or `components/`
-- backend folders such as `modules/`, `controllers/`, `services/`, or `apps/`
-- shared packages, monorepo workspaces, or build tooling
-- authentication, authorization, background jobs, storage, or messaging infrastructure
-- deployment, container, environment, or CI/CD configuration
+- `ai-monitoring-api`: NestJS + MongoDB + Redis foundation for error collection, bug task tracking, notifications, agent runs, server metrics, and a placeholder AI analyzer
+- `ai-monitoring-web`: Next.js App Router dashboard for error review, bug task review, notifications, server metrics, and agent run visibility
+- `book-api`: NestJS + MongoDB bookstore backend with auth, books, categories, cart, orders, payments, and structured error forwarding to the monitoring API
+- `book-web`: Next.js App Router bookstore frontend with catalog, auth, cart, checkout, orders, and admin route foundations
+- `packages/shared`: shared enums and response/domain types
+- `packages/config`: shared app names, local URLs, and default ports
+
+## Runtime Communication
+
+- `book-web` calls `book-api`
+- `ai-monitoring-web` calls `ai-monitoring-api`
+- `book-api` forwards sanitized backend errors to `ai-monitoring-api /api/error-events`
+- `ai-monitoring-api` includes Redis queue foundation for analyzer and notification workflows
+
+## Data Layer
+
+- Primary database for both APIs: MongoDB via Mongoose
+- Queue and cache foundation for monitoring workflows: Redis via BullMQ/ioredis
+- Local infrastructure bootstrap: `docker-compose.yml`
+
+## Known Limits In This Phase
+
+- No production auth strategy yet
+- No external AI integration yet
+- No deployment pipeline yet
+- Several web pages still fall back to mock UI data if the paired API is unavailable
 
 ## Open Questions
-- Will the repository become a monolith, monorepo, or service-based system?
-- Will NestJS and NextJS live in one workspace or separate apps?
-- What persistence layer and deployment target will be used?
+
+- Whether future monitoring automation will execute queue processors inside `ai-monitoring-api` or a separate worker app
+- When bookstore business flows should move from controller/service foundations into deeper repository and policy layers

@@ -1,163 +1,130 @@
 # RAG Index
 
-This file maps business flows to docs, modules, source files, database tables, and common bug patterns.
-
-Use this file before scanning the whole repository.
-
----
+This file maps business flows to docs, modules, source files, and common bug patterns.
 
 ## businessFlow: auth
 
 Purpose:
-- Handles register, login, current user, and role-based access.
+- Handles register, login, and current user lookup for the bookstore.
 
 Primary docs:
-- docs/FEATURE_MAP.md#auth
-- docs/API_MAP.md#auth-api
-- docs/DATABASE_SCHEMA.md#users
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
 
 Primary files:
-- apps/bookstore-api/src/modules/auth
-- apps/bookstore-api/src/modules/users
-- apps/bookstore-web/src/features/auth
+- apps/book-api/src/modules/auth
+- apps/book-api/src/modules/users
+- apps/book-web/app/login/page.tsx
+- apps/book-web/app/register/page.tsx
 
 Related tables:
 - users
 
 Common bugs:
 - invalid credentials
-- token expired
-- wrong role permission
-- password hashing issue
-
-Severity:
-- High
-
----
+- duplicate email registration
+- missing user header on `me`
 
 ## businessFlow: book-management
 
 Purpose:
-- Handles admin book creation, update, delete, listing, and category relation.
+- Handles public catalog browsing and admin catalog maintenance.
 
 Primary docs:
-- docs/FEATURE_MAP.md#book-management
-- docs/API_MAP.md#book-api
-- docs/DATABASE_SCHEMA.md#books
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
 
 Primary files:
-- apps/bookstore-api/src/modules/books
-- apps/bookstore-api/src/modules/categories
-- apps/bookstore-web/src/features/admin/books
+- apps/book-api/src/modules/books
+- apps/book-api/src/modules/categories
+- apps/book-web/app/books
+- apps/book-web/app/admin/books
 
 Related tables:
 - books
 - categories
 
 Common bugs:
-- invalid price
-- missing category
-- wrong stock value
-- book status not updated
-
-Severity:
-- Medium
-
----
+- missing category on book creation
+- duplicate book slug
+- stale admin catalog data
 
 ## businessFlow: checkout
 
 Purpose:
-- Handles cart validation, stock check, order creation, order items, and mock payment.
+- Handles cart mutation, order creation, and mock payment.
 
 Primary docs:
-- docs/FEATURE_MAP.md#checkout
-- docs/API_MAP.md#order-api
-- docs/DATABASE_SCHEMA.md#orders
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
 
 Primary files:
-- apps/bookstore-api/src/modules/cart
-- apps/bookstore-api/src/modules/order
-- apps/bookstore-api/src/modules/payment
-- apps/bookstore-web/src/features/cart
-- apps/bookstore-web/src/features/checkout
+- apps/book-api/src/modules/cart
+- apps/book-api/src/modules/orders
+- apps/book-api/src/modules/payments
+- apps/book-web/app/cart/page.tsx
+- apps/book-web/app/checkout/page.tsx
 
 Related tables:
 - carts
-- cart_items
 - orders
-- order_items
 - payments
 - books
 
 Common bugs:
 - empty cart
-- stock not enough
-- transaction rollback missing
-- invalid order status
-- payment mock failed
-
-Severity:
-- Critical
-
----
+- missing `x-user-id`
+- order not updated after mock payment
 
 ## businessFlow: error-tracking
 
 Purpose:
-- Captures backend exceptions with business context and saves them to monitoring DB.
+- Captures bookstore backend exceptions and stores them in the monitoring system.
 
 Primary docs:
-- docs/ERROR_CONTEXT_RULE.md
-- docs/API_MAP.md#error-events-api
-- docs/DATABASE_SCHEMA.md#error_events
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
 
 Primary files:
-- apps/bookstore-api/src/common/filters
-- apps/bookstore-api/src/common/middleware
-- apps/bookstore-api/src/common/logger
-- apps/monitoring-api/src/modules/error-events
+- apps/book-api/src/common/filters/global-exception.filter.ts
+- apps/book-api/src/common/middleware/request-id.middleware.ts
+- apps/book-api/src/common/utils/sanitize-payload.ts
+- apps/book-api/src/modules/error-client/error-client.service.ts
+- apps/ai-monitoring-api/src/modules/error-events
 
 Related tables:
-- error_events
+- errorevents
 
 Common bugs:
-- missing requestId
-- missing businessFlow
-- sensitive data leaked in payloadSnapshot
-- stack trace not saved
-- duplicate error event
-
-Severity:
-- High
-
----
+- missing request ID
+- sensitive payload keys not redacted
+- monitoring API unavailable during bookstore failure
 
 ## businessFlow: bug-task-handling
 
 Purpose:
-- Creates and manages bug tasks from error events.
+- Creates and updates repair tasks from monitored errors.
 
 Primary docs:
-- docs/FEATURE_MAP.md#bug-task-handling
-- docs/API_MAP.md#bug-tasks-api
-- docs/DATABASE_SCHEMA.md#bug_tasks
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
 
 Primary files:
-- apps/monitoring-api/src/modules/bug-tasks
-- apps/monitoring-web/src/features/bug-tasks
+- apps/ai-monitoring-api/src/modules/bug-tasks
+- apps/ai-monitoring-api/src/modules/ai-analyzer
+- apps/ai-monitoring-web/app/bug-tasks
 
 Related tables:
-- bug_tasks
-- bug_task_logs
-- agent_runs
-- test_results
+- bugtasks
+- bugtasklogs
+- agentruns
 
 Common bugs:
-- wrong status transition
-- duplicate task creation
-- task not linked to error event
-- ready_to_test without test result
-
-Severity:
-- High
+- missing task log on status transition
+- duplicate analyzer task creation
+- verification note not preserved
