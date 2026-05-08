@@ -1,32 +1,62 @@
-# Repository Memory
+# AGENTS.md
 
-## Current State
-- Repository status: bootstrap only
-- Current tracked content: Git metadata only
-- Application source code: not present yet
-- Documentation status: initial project memory files created on 2026-05-08
+## Project Name
 
-## Working Rules For Future Agents
-- Do not assume frontend, backend, database, or deployment architecture exists until source files are added.
-- Update the memory files in `docs/` whenever new modules, APIs, schema objects, or operational flows are introduced.
-- Keep documentation factual and derived from the current repository state.
-- If implementation and documentation diverge, treat source code as the primary truth and refresh these files.
+Book AI System
 
-## Engineering Standards
-- Follow the senior NestJS + NextJS standards defined by the user.
-- Prioritize readability, consistency, separation of concerns, reusability, and predictability.
-- Keep business logic out of controllers, pages, and large UI components.
-- Add English JSDoc and comments where required by project policy.
-- Avoid inline styles in frontend code.
+This repository contains:
+- Book Store Web
+- Book Store API
+- AI Monitoring Web
+- AI Monitoring API
+- Project memory / context docs
+- Agent skills for code rules and context synchronization
 
-## Memory File Index
-- `docs/SYSTEM_OVERVIEW.md`: high-level architecture and system boundaries
-- `docs/FEATURE_MAP.md`: implemented features and feature ownership map
-- `docs/DATABASE_SCHEMA.md`: database entities, relationships, and migration notes
-- `docs/API_MAP.md`: endpoint inventory and contract notes
-- `docs/BUG_FIX_PLAYBOOK.md`: debugging workflow and safe change process
+## Main Goal
 
-## Current Reality Check
-- No application runtime, package manifest, or framework configuration has been added yet.
-- No database schema, API surface, or user-facing feature set exists in the repository at this time.
-- All memory docs currently describe the empty bootstrap state and define how they should be maintained as the project grows.
+Build a Book Store system with an AI Monitoring system that can:
+- collect runtime errors
+- save error context
+- create bug tasks
+- analyze bug severity
+- help the developer fix bugs with Codex
+- keep project context updated after code changes
+
+## Required Docs
+
+Before making code changes, read these files when relevant:
+
+- docs/CODE_RULES.md
+- docs/BUG_FIX_PLAYBOOK.md
+- docs/FEATURE_MAP.md
+- docs/API_MAP.md
+- docs/DATABASE_SCHEMA.md
+- docs/RAG_INDEX.md
+
+## Required Skills
+
+Use these skills when relevant:
+
+- project-code-rules: before and during any code implementation or bug fix
+- sync-context-after-code: after modifying code, API behavior, DB schema, feature logic, error handling, or folder structure
+
+## General Rules
+
+- Do not change unrelated features.
+- Do not rewrite large parts of the system unless necessary.
+- Prefer small, safe, focused changes.
+- Always explain the root cause when fixing bugs.
+- Always update or add tests when fixing business logic.
+- Always update context docs after code behavior changes.
+- Do not edit production secrets or real `.env` values.
+- Do not delete database data.
+- Do not auto-deploy production.
+
+## Verification
+
+Before marking work as complete, run the relevant commands:
+
+```bash
+npm run lint
+npm run test
+npm run build
